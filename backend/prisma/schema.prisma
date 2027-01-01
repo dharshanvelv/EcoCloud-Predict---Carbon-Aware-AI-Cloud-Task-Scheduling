@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url = env("DATABASE_URL")
+}
+model CloudRegion {
+  id String @id
+  provider String
+  regionCode String
+  name String
+  latitude Float
+  longitude Float
+  renewablePercent Float
+  baseCostPerHour Float
+  pue Float
+  maxCapacity Int
+  intensity Float
+  forecasts CarbonForecast[]
+  decisions SchedulingDecision[]
+}
+model CarbonForecast {
+  id String @id @default(cuid())
+  regionId String
+  region CloudRegion @relation(fields: [regionId], references: [id])
+  timestamp DateTime
+  predictedCarbonIntensity Float
+  actualCarbonIntensity Float?
+  @@unique([regionId, timestamp])
+}
+model CloudTask {
+  id String @id @default(cuid())
+  name String
+  type String
+  cpuCores Int
+  memoryGb Float
+  gpuCount Int
+  durationHours Float
+  deadline DateTime
+  priority String
+  carbonWeight Float
+  costWeight Float
+  latencyWeight Float
+  status String
+  createdAt DateTime @default(now())
+  decision SchedulingDecision?
+}
+model SchedulingDecision {
+  id String @id @default(cuid())
+  taskId String @unique
+  task CloudTask @relation(fields: [taskId], references: [id])
+  regionId String
+  vmType String @default("general")
+  region CloudRegion @relation(fields: [regionId], references: [id])
+  scheduledStart DateTime
+  scheduledEnd DateTime
+  predictedEnergyKwh Float
+  predictedCarbonKg Float
+  predictedCost Float
+  baselineCarbonKg Float
+  baselineEnergyKwh Float?
+  baselineCost Float
+  rlReward Float
+  rationale String
+  policyKey String
+  feedback ExecutionFeedback?
+}
+model ExecutionFeedback {
+  id String @id @default(cuid())
+  decisionId String @unique
+  decision SchedulingDecision @relation(fields: [decisionId], references: [id])
+  actualEnergyKwh Float
+  actualCarbonKg Float
+  actualCost Float
+  slaMet Boolean
+  feedbackReward Float
+  recordedAt DateTime @default(now())
+}
+model Setting {
+  id String @id
+  value String
+}

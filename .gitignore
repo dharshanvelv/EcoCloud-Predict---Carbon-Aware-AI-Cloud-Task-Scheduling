@@ -622,3 +622,12 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/windows,linux,angular,python,react,jupyternotebooks,vs
+**/node_modules/
+**/.venv/
+**/__pycache__/
+**/dist/
+**/.env
+**/*.db
+**/*.db-*
+backend/prisma/generated.prisma
+ai-service/policy.json
